@@ -1,4 +1,8 @@
-export const handleDownload = (items: any[], type: string = "json") => {
+export const handleDownload = (
+  items: any[],
+  type: string = "json",
+  name?: string
+) => {
   let blob;
   let url;
   let a;
@@ -30,7 +34,7 @@ export const handleDownload = (items: any[], type: string = "json") => {
   a = document.createElement("a");
 
   a.href = url;
-  a.download = `${new Date().toLocaleDateString()}.${type}`;
+  a.download = `${name || "data"}_${new Date().toLocaleDateString()}.${type}`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

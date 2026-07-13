@@ -10,4 +10,6 @@ meeting
 
 prisma/seedValues
 
-test/images
+test/*images
+test/*.json
+vite.config.ts.timestamp-*.mjs

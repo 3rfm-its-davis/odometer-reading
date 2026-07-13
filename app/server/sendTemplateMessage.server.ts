@@ -53,7 +53,7 @@ import axios from "axios";
 export const sendTemplateMessage = async (
   userPhoneNumber: string,
   templateName: string,
-  parameters?: string[]
+  parameters?: string[],
 ) => {
   const ourPhoneNumber = process.env.OUR_PHONE_NUMBER;
 
@@ -91,7 +91,8 @@ export const sendTemplateMessage = async (
         Authorization: `Bearer ${process.env.WHATSAPP_API_KEY}`,
         "Content-Type": "application/json",
       },
-    }
+    },
   );
+
   return userPhoneNumber;
 };

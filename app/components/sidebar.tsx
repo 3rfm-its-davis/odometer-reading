@@ -111,6 +111,16 @@ export default function Sidebar({
               ))
           : null}
       </div>
+      <div className="p-3 gap-y-2">
+        <button
+          className="w-full text-nowrap bg-blue-500 hover:bg-blue-700 py-2 px-4 rounded flex justify-between font-bold text-white"
+          onClick={() => {
+            window.location.href = "/download";
+          }}
+        >
+          Download All Data
+        </button>
+      </div>
     </div>
   );
 }

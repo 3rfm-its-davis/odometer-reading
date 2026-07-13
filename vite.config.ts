@@ -13,4 +13,12 @@ export default defineConfig({
     }),
     tsconfigPaths(),
   ],
+  ssr: {
+    noExternal: [
+      "@azure-rest/ai-vision-image-analysis",
+      "@azure-rest/core-client",
+      "@azure/core-auth",
+      "@azure/core-rest-pipeline",
+    ],
+  },
 });

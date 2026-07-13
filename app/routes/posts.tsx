@@ -38,29 +38,25 @@ export default function Posts() {
       visible: true,
     };
   });
-  console.log(data);
-  const [currentData, setCurrentData] = useState(data);
   const [sortedBy, setSortedBy] = useState({
-    key: "id",
+    key: "Id",
     order: "asc",
   });
 
-  useMemo(() => {
-    if (sortedBy) {
-      setCurrentData(
-        currentData.sort((a, b) => {
-          if (sortedBy.order === "asc") {
-            return a[sortedBy.key] > b[sortedBy.key] ? 1 : -1;
-          } else {
-            return a[sortedBy.key] < b[sortedBy.key] ? 1 : -1;
-          }
-        })
-      );
-    }
-  }, [sortedBy]);
+  const sortedData = useMemo(() => {
+    return [...data].sort((a, b) => {
+      const aValue = String(a[sortedBy.key as keyof typeof a] ?? "");
+      const bValue = String(b[sortedBy.key as keyof typeof b] ?? "");
+      const comparison = aValue.localeCompare(bValue, undefined, {
+        numeric: true,
+      });
+
+      return sortedBy.order === "asc" ? comparison : -comparison;
+    });
+  }, [data, sortedBy]);
 
   const onHeaderClicked = (colIndex: number, _event: any) => {
-    const keys = Object.keys(data[0]);
+    const keys = Object.keys(data[0]).filter((key) => key !== "visible");
 
     if (keys[colIndex] === sortedBy.key) {
       setSortedBy({
@@ -82,14 +78,14 @@ export default function Posts() {
         <div className="flex flex-row gap-2">
           <button
             className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-            onClick={() => handleDownload(currentData)}
+            onClick={() => handleDownload(sortedData)}
           >
             Download JSON
           </button>
         </div>
       </div>
       <UserDataGrid
-        _users={currentData.filter((user) => user.visible)}
+        _users={sortedData.filter((user) => user.visible)}
         onHeaderClicked={onHeaderClicked}
       />
     </>

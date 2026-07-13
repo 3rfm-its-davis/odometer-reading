@@ -1,6 +1,6 @@
 import { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { Form, useActionData, useLoaderData } from "@remix-run/react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import UserDataGrid from "~/components/userDataGrid";
 import { requireAdminId } from "~/server/auth.server";
 import { decipherEmail } from "~/server/decipherEmail.server";
@@ -150,6 +150,41 @@ export default function Stats() {
     }
   }, [actionData]);
 
+  const [sortedBy, setSortedBy] = useState({
+    key: "id",
+    order: "asc",
+  });
+
+  const sortedUsers = useMemo(() => {
+    return [...currentUsers].sort((a, b) => {
+      const aValue = String(a[sortedBy.key as keyof typeof a] ?? "");
+      const bValue = String(b[sortedBy.key as keyof typeof b] ?? "");
+      const comparison = aValue.localeCompare(bValue, undefined, {
+        numeric: true,
+      });
+
+      return sortedBy.order === "asc" ? comparison : -comparison;
+    });
+  }, [currentUsers, sortedBy]);
+
+  const onHeaderClicked = (colIndex: number, _event: any) => {
+    const keys = Object.keys(users[0]).filter(
+      (key) => key !== "invitations" && key !== "posts" && key !== "visible"
+    );
+
+    if (keys[colIndex] === sortedBy.key) {
+      setSortedBy({
+        key: keys[colIndex],
+        order: sortedBy.order === "asc" ? "desc" : "asc",
+      });
+    } else {
+      setSortedBy({
+        key: keys[colIndex],
+        order: "asc",
+      });
+    }
+  };
+
   return (
     <Form method="post" className="flex flex-col gap-2">
       <div className="w-screen flex flex-row justify-between p-4 gap-2">
@@ -215,7 +250,7 @@ export default function Stats() {
           </button>
         </div>
       </div>
-      <UserDataGrid _users={currentUsers} />
+      <UserDataGrid _users={sortedUsers} onHeaderClicked={onHeaderClicked} />
     </Form>
   );
 }

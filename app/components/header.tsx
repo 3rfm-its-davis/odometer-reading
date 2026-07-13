@@ -18,6 +18,9 @@ export const Header = ({ isLoginPage }: { isLoginPage: boolean }) => {
               <a href="/posts">Posts</a>
             </li>
             <li>
+              <a href="/images">Images</a>
+            </li>
+            <li>
               <a href="/stats">Stats</a>
             </li>
             <li>

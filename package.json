@@ -11,6 +11,7 @@
     "apollo": "tsx ./apollo.ts",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
     "start": "cross-env NODE_ENV=production node ./server.js",
+    "auto-reader": "tsx ./test/auto-reader.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
@@ -18,6 +19,8 @@
     "@remix-run/express": "^2.10.2",
     "@remix-run/node": "^2.10.2",
     "@remix-run/react": "^2.10.2",
+    "@azure-rest/ai-vision-image-analysis": "^1.0.0-beta.3",
+    "@azure/core-auth": "^1.10.0",
     "compression": "^1.7.4",
     "cross-env": "^7.0.3",
     "express": "^4.19.2",
@@ -27,6 +30,7 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
+    "@anthropic-ai/foundry-sdk": "^0.2.0",
     "@apollo/server": "^4.10.4",
     "@azure/identity": "^4.5.0",
     "@azure/storage-blob": "^12.25.0",
