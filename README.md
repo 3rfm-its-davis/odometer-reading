@@ -263,11 +263,11 @@ The offline TypeScript analysis in `analysis/` implements `analysis/docs/analysi
 
 Place these read-only exports under `./test/`:
 
-| Path | Use |
-| --- | --- |
-| `test/posts_7_28_2025.json` | Post export |
-| `test/users_7_28_2025_non_initialized.json` | User export |
-| `test/survey_email_encrypted.json` | Qualtrics responses (the JSON equivalent of the CSV named in the specification) |
+| Path                                          | Use                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------- |
+| `test/posts_7_28_2025.json`                   | Post export                                                                       |
+| `test/users_7_28_2025_non_initialized.json`   | User export                                                                       |
+| `test/survey_email_encrypted.json`            | Qualtrics responses (the JSON equivalent of the CSV named in the specification)   |
 | `test/odometer-readings-claude-opus-4-5.json` | Automated-reading accuracy data; retained locally but not read by this comparison |
 
 These files, `test/images/`, and `test/actual_images/` are ignored by Git because they contain private study data. The VMT comparison does not inspect either image directory.
@@ -287,9 +287,11 @@ npm run analysis
 
 The run first stages all files in a temporary directory. Validation failures leave an existing `analysis/out/` unchanged. Publication uses a marked backup; if the process is interrupted during the directory swap, the next run restores or removes that backup safely.
 
-Generated files include the six outputs required by the specification, the deidentified intermediate dataset, and participant/interval comparison and Bland-Altman SVG figures. `participants.csv` and `intervals.csv` contain the paired plotting values and use `User.id`, never an email or access code, as the participant identifier.
+Generated files include the outputs required by the specification, the exploratory `attrition.csv`, the deidentified intermediate dataset, and participant/interval comparison and Bland-Altman SVG figures. `participants.csv` and `intervals.csv` contain the paired plotting values and use `User.id`, never an email or access code, as the participant identifier.
 
-For the covariate requirement, `covariates.csv` reports OLS models of odometer-derived window VMT on Q11-predicted window VMT, both without and with the prespecified covariates. Participant models use ordinary OLS standard errors; interval models use participant-clustered standard errors. Every design matrix must have full column rank. Categorical covariates use treatment coding, missing covariates use complete-case analysis, and both models are repeated for the `Q6_1 == 1` stratum. These choices and each model's analyzed sample size are also recorded in `run_log.txt`.
+Only `analysis/out/public/` is intended for version control. It contains byte-identical copies of the four aggregate CSV outputs, a participant-safe filtered run log, the two titleless interval comparison figures used in the manuscript, and its own disclosure README. Participant-, interval-, and respondent-level files, the full run log, all other figures, and all inputs remain ignored and private.
+
+For the covariate requirement, `covariates.csv` reports OLS models of odometer-derived window VMT on Q11-predicted window VMT, both without and with the prespecified covariates. It also labels the post-specification reverse regressions separately and reports their slopes beside the corresponding forward slopes and inverse reverse slopes. Participant models use ordinary OLS standard errors; interval models use participant-clustered standard errors. Every design matrix must have full column rank. Categorical covariates use treatment coding, missing covariates use complete-case analysis, and both models are repeated for the `Q6_1 == 1` stratum. These choices and each model's analyzed sample size are also recorded in `run_log.txt`.
 
 ## Deployment
 

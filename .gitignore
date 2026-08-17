@@ -22,7 +22,8 @@ vite.config.ts.timestamp-*.mjs
 /test/survey_email_encrypted.json
 /test/survey_email_encrypted.csv
 /test/odometer-readings-claude-opus-4-5.json
-/analysis/out/
+/analysis/out/*
+!/analysis/out/public/
 /analysis/.out.backup/
 /analysis/.vmt-analysis-*/
 /.analysis-test-*/

@@ -282,6 +282,24 @@ Produce:
 - Pearson and Spearman correlations
 - a Bland-Altman style agreement plot, difference against mean
 
+**Figures.** The Bland-Altman figure specified above is retained and continues to be produced. The following are added, because the pre-specified figures do not show the fitted relationship and are dominated by a small number of large values.
+
+For each aggregation unit, produce a scatter of `vmt_odo` against `q11_pred` with:
+
+- numbered tick marks and gridlines on both axes, which the current figures lack
+- the 1:1 line, as now
+- the fitted line from the unadjusted regression, with a 95 percent confidence band
+- points distinguished by `requires_wrap`, by colour and by marker shape
+- both a full-range version and a version truncated at 200 miles on each axis. Among intervals, 91 of 106 fall within 200 miles on both axes and 52 of 106 fall within 50 miles, so the full-range version compresses most of the data into a corner. The titled working version states how many observations fall outside the truncated plotting range; the manuscript caption carries this information for the titleless version.
+
+Also produce a residual against fitted plot from the unadjusted regression for each aggregation unit. Agreement in this comparison is expected to be heteroscedastic, which the Bland-Altman limits of agreement do not represent well.
+
+Files: `<unit>_comparison.svg` (full range, as now), `<unit>_comparison_zoom.svg`, `<unit>_residuals.svg`, `<unit>_bland_altman.svg` (unchanged).
+
+The comparison-figure generator must support showing or suppressing its embedded title and subtitle. Working figures at the root of `out/` retain both. The two interval comparison figures published in `out/public/` suppress both because the manuscript caption supplies the title and the zoom-range exclusion count. Suppression must not move or remove the axes, tick labels, legend, 1:1 line, fitted line, confidence band, or plotted points.
+
+The public manuscript figures use the manuscript vocabulary: the x-axis is labelled `Self-reported VMT (miles)`, the y-axis is labelled `Odometer-based VMT (miles)`, and the two legend entries are `Observation within the estimated week` and `Observation extending beyond the estimated week`. Working figures at the root of `out/` retain the analysis-internal Q11, odometer-derived, exploratory, and weekday-wrap wording. The label style changes text only, not plot geometry or data encoding.
+
 Daily rates (`vmt_odo / duration_days` against `q11_pred / n_days`) are reported as a secondary quantity only.
 
 **Intervals with `q11_pred == 0`.** Fifteen of the 106 intervals are affected: the respondent predicted no driving on every day the interval covers, so `ratio` is undefined.
@@ -313,13 +331,60 @@ Run and report all of these regardless of what the primary result looks like.
 
 Report results both with and without covariates.
 
-- `Q6_1`, vehicles in the household
-- `Q8_1`, drivers of the selected vehicle
-- `Q10_1`, reported difficulty of answering Q9
-- `Q12_1`, reported confidence in Q11
-- `Q1_1` birth year, `Q2` gender, `Q3` household income, `Q4` education
+Continuous covariates, each centred at the mean of the 55 analysis participants so that the intercept remains interpretable and directly comparable across every model:
 
-For multi-vehicle households, in addition to entering `Q6_1` as a covariate, report a stratified result restricted to `Q6_1 == 1`. Q7 instructs multi-vehicle households to keep to a single vehicle throughout, so the target vehicle should be unique, but compliance cannot be verified from the data.
+- `q11_pred`, the predicted mileage (not centred; it is the variable of interest)
+- `q6_vehicles`, vehicles in the household
+- `q8_drivers`, drivers of the selected vehicle
+- `q10_difficulty`, reported difficulty of answering Q9
+- `q12_confidence`, reported confidence in Q11
+
+The same vector of four participant-level centring constants is used wherever covariates are included, for participant and interval models and the full and single-vehicle samples. Interval rows are not used to recompute the means, because doing so would weight participants by submission frequency. The exploratory weekday-wrap models are unadjusted, as specified in §10, so no centring constant enters those models.
+
+Categorical covariates, collapsed as follows. Cell counts among the 55 analysis participants are given in brackets. **These groupings were chosen from cell counts alone; the relationship of any covariate to `vmt_odo` was not examined before fixing them.**
+
+| Variable                 | Levels                                                             | Reference           |
+| ------------------------ | ------------------------------------------------------------------ | ------------------- |
+| Gender (`Q2`)            | Woman [32]; man or another gender identity [23]                    | Woman               |
+| Income (`Q3`)            | Under $50,000 [25]; $50,000 to $99,999 [14]; $100,000 or more [15] | Under $50,000       |
+| Education (`Q4`)         | Bachelor's degree or below [26]; above bachelor's degree [29]      | Bachelor's or below |
+| Age at response (`Q1_1`) | 18 to 34 [33]; 35 or above [22]                                    | 18 to 34            |
+
+Age is computed as the year of `RecordedDate` minus the reported birth year. Fieldwork spans two calendar years, so a fixed reference year must not be used. The 18-34 and 35+ split follows the banding used elsewhere in the dissertation; the 55+ band that appears there is empty in this sample and is merged into 35+.
+
+`Q3` code 5 (prefer not to answer) and `Q4` code 7 (prefer not to answer) are treated as missing and handled by complete case, as before.
+
+The adjusted model therefore carries eleven parameters: the intercept, `q11_pred`, four centred continuous covariates, and five indicator variables. The unadjusted models use n = 55 participants and n = 106 intervals in 55 participant clusters. Complete-case adjustment leaves n = 54 participants and n = 104 intervals in 54 participant clusters; the only omitted participant selected code 5 for `Q3`.
+
+For multi-vehicle households, in addition to entering `q6_vehicles` as a covariate, report a stratified result restricted to `q6_vehicles == 1`. Q7 instructs multi-vehicle households to keep to a single vehicle throughout, so the target vehicle should be unique, but compliance cannot be verified from the data.
+
+**Exploratory reverse regressions, not pre-specified.** For each of the eight pre-specified model specifications and each exploratory weekday-wrap stratum, estimate the unadjusted reverse regression
+
+```
+q11_pred ~ vmt_odo
+```
+
+using the same observations as the corresponding forward model. Report its slope, 95 percent confidence interval, and n, together with the forward OLS slope and `1 / slope_reverse`. Reverse regression is added because `q11_pred` has measurement error: the forward slope may be attenuated, while the inverse reverse slope provides an upper bound under the classical errors-in-variables framing. Every reverse-regression output must be labelled `analysis_status = exploratory_post_specification` and `direction = reverse`.
+
+### 6.8 Participation and attrition
+
+This is exploratory description, not a pre-specified hypothesis test. Describe these five groups, derived from the existing survey/User/Post join:
+
+1. `respondents`: all respondents after the first-response and study-team rules, n = 139
+2. `registered`: respondents with a User row, n = 77
+3. `posted_at_least_one`: respondents with at least one approved image, n = 64
+4. `analysis_sample`: respondents with at least two approved images, n = 55
+5. `not_in_analysis`: `respondents` minus `analysis_sample`, n = 84
+
+For each group, report:
+
+- counts and percentages for gender, income, education, and age band, using the collapsed categories in §6.7; missing values are shown as a separate descriptive category
+- mean and median for `q6_vehicles`, `q8_drivers`, `q10_difficulty`, and `q12_confidence`
+- median and Tukey-hinge quartiles for `q9_total` and `q11_total`
+
+Compare `analysis_sample` with `not_in_analysis`. Use a two-sided Fisher-Freeman-Halton exact test for each categorical variable, excluding missing values, and a two-sided Mann-Whitney U test with average ranks, tie correction, continuity correction, and asymptotic normal inference for each numeric variable. Numeric comparisons cover the four continuous covariates, `q9_total`, and `q11_total`. Do not adjust for multiple comparisons. Report raw p-values regardless of their direction or magnitude.
+
+Write the group descriptions and comparisons to `attrition.csv`, labelled `analysis_status = exploratory_post_specification`. These are descriptions of participation coverage, not confirmatory tests. If no difference is detected, the defensible statement is that selection was not detected on the observed covariates, not that the groups are equivalent.
 
 ---
 
@@ -344,16 +409,32 @@ For multi-vehicle households, in addition to entering `Q6_1` as a covariate, rep
 Everything is written to disk. No figure enters the manuscript until the supporting output exists as a file and has been confirmed.
 
 ```
-out/
-  participants.csv        per participant (55 rows)
-  intervals.csv           per interval (106 rows)
-  survey_rounding.csv     tabulations from §5 (139 respondents)
-  sensitivity.csv         primary quantities under each condition in §6.6
-  covariates.csv          results with and without covariates, §6.7
-  run_log.txt             exclusion counts, corrections applied, the result of every
-                          expected-value check, intervals dropped from ratio quantities,
-                          and the run timestamp
+out/                         complete output; private and ignored by Git
+  participants.csv          per participant (55 rows)
+  intervals.csv             per interval (106 rows)
+  survey_deidentified.json  per respondent (139 rows)
+  survey_rounding.csv       private copy of the aggregate table
+  sensitivity.csv           private copy of the aggregate table
+  covariates.csv            private copy of the aggregate table
+  attrition.csv             private copy of the aggregate table
+  run_log.txt               complete log, including participant-specific exclusions
+  *.svg                     figures containing individual plotted observations
+  public/                    publishable subset without participant identifiers
+    README.md
+    sensitivity.csv         12 condition-by-aggregation-unit rows
+    survey_rounding.csv     85 variable-by-metric rows
+    covariates.csv          82 model-by-coefficient rows
+    attrition.csv           150 group-by-variable rows
+    run_log_public.txt      complete log with participant-specific lines removed
+    intervals_comparison.svg       titleless full-range manuscript figure
+    intervals_comparison_zoom.svg  titleless 0-200 mile manuscript figure
 ```
+
+The full outputs at the root of `out/` remain private. The four aggregate CSV files in `public/` are byte-for-byte copies of their full-output counterparts. A tabular file qualifies for `public/` only if its rows are aggregate units rather than participant, interval, respondent, or other individual records. The two listed interval comparison figures are published because they are manuscript figures and encode only plotted coordinates and weekday-wrap group; they contain no UUID, participant identifier, embedded title, description, or metadata. Participant comparison figures and all residual and Bland-Altman figures are excluded because they are not used in the manuscript.
+
+`run_log_public.txt` is derived from `run_log.txt` by removing every `RATIO_EXCLUDED` line and every line containing `user_id`. Expected-value `PASS` lines, centring constants, aggregate statistics, and model n and cluster counts remain. The public log and every other public file are checked for UUID-form strings before publication.
+
+No input data are public. Regenerating either output set requires the private study inputs.
 
 `run_log.txt` must record the outcome of the check in §2.4, the submission-side counts in §3.1, the survey-side counts in §4.2, and the join counts in §4.3. If any check fails, exit with an error rather than writing output.
 
@@ -363,6 +444,36 @@ No output may contain a plaintext or encrypted email address, an IP address, or 
 
 ## 9. Open questions
 
-None. §1 through §8 are sufficient to implement.
+None at the time the original specification was fixed. Post-result amendments are recorded in §10.
 
 If an unanticipated case arises, stop and raise it rather than resolving it by assumption. In particular, if any expected value fails to reproduce (`173 / 170 / 2 / 1`, 64 posters, 55 participants, 106 intervals, 139 respondents), some step of the preprocessing differs from this specification and the run must not continue.
+
+---
+
+## 10. Amendments
+
+The specification was committed before the analysis code and before any result was produced. Amendments made after results were seen are recorded here.
+
+**2026-08-17.** §6.7 was rewritten and §6.4 gained additional figures.
+
+- Continuous covariates are now mean-centred, and birth year is banded rather than entered as a raw year. The unadjusted intercept was interpretable but the adjusted intercept was not, because an uncentred birth year placed the intercept at year zero.
+- Categorical covariates were collapsed. Income had cells of 5 and 1 and education had four cells between 1 and 4 among 55 participants, which left the adjusted model carrying seventeen parameters. The groupings were fixed from cell counts alone, without examining any relationship to the outcome.
+- Mean-centring does not change slopes, but the adjusted `q11_pred` coefficient can change because the complete-case rule, collapsed categories, and age band change the design matrix. The unchanged unadjusted coefficients are used as an implementation check.
+- Figures were added because the pre-specified ones show no fitted line, carry no tick labels, and compress most observations into one corner.
+
+None of these changes affects §7. The population, the primary quantity, the direction convention, the exclusion of Q9, and the six sensitivity analyses are as originally specified.
+
+**Exploratory analysis, not pre-specified.** The comparison is reported separately for participants and intervals that require the weekday wrap and for those that do not. This split was prompted by the results rather than planned, because `ratio_of_sums` is 2.03 among intervals requiring the wrap and 1.07 among those that do not. It is reported as exploratory and must be labelled as such wherever it appears.
+
+**2026-08-17, final amendment.** Two further exploratory analyses were added after results were seen.
+
+- Unadjusted reverse regressions were added for the eight pre-specified model samples and the exploratory weekday-wrap strata. They are used to place the forward OLS slope beside the inverse reverse slope, because measurement error in `q11_pred` can attenuate the forward slope and cannot be separated from range restriction by the forward regression alone.
+- Participation and attrition descriptions were added for all respondents, registered respondents, respondents with an approved post, the analysis sample, and respondents outside the analysis sample. The analysis reports collapsed covariate distributions and unadjusted exploratory comparisons so that the population lost at each participation stage is described regardless of the result direction.
+
+Neither addition changes §7, the eight pre-specified forward models, or any of the six sensitivity analyses in §6.6.
+
+**2026-08-17, output disclosure amendment.** §8 was revised to separate a publishable aggregate-only subset from participant-level and other individual-level outputs. The four aggregate CSV files are copied without modification to `out/public/`; a filtered public run log retains execution checks while excluding participant-specific lines. The deidentified respondent intermediate, participant and interval tables, full log, and figures were initially kept private because timestamps, birth year, sociodemographic categories, and plotted individual observations can act as quasi-identifiers in this small, defined population. This packaging change does not alter any analysis, numeric result, or pre-specified output.
+
+**2026-08-17, manuscript-figure amendment.** The full-range and 0-200 mile interval comparison figures were added to `out/public/` because they are the two figures planned for the manuscript. Their embedded titles and subtitles are suppressed so that the manuscript caption is not duplicated; axes, ticks, legend, 1:1 line, fitted line, confidence band, point coordinates, and weekday-wrap grouping remain unchanged. These SVGs contain no UUID, participant identifier, embedded title, description, or metadata. Participant comparison, residual, and Bland-Altman figures remain private because they are not planned for publication. No tabular value or analysis result changes.
+
+**2026-08-17, manuscript-label amendment.** The two public interval comparison figures now use the manuscript terms `Self-reported VMT`, `Odometer-based VMT`, `Observation within the estimated week`, and `Observation extending beyond the estimated week`. The working figures retain the analysis-internal Q11, odometer-derived, exploratory, and weekday-wrap labels for auditability. Only these four public SVG text strings change; axis ranges, ticks, lines, confidence bands, point coordinates, marker shapes, and colours remain fixed.

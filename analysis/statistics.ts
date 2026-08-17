@@ -73,7 +73,7 @@ function regularizedIncompleteBeta(x: number, a: number, b: number): number {
       logGamma(a) -
       logGamma(b) +
       a * Math.log(x) +
-      b * Math.log1p(-x),
+      b * Math.log1p(-x)
   );
   return x < (a + 1) / (a + b + 2)
     ? (factor * betaContinuedFraction(a, b, x)) / a
@@ -87,14 +87,14 @@ export function studentTCdf(value: number, degreesOfFreedom: number): number {
   const beta = regularizedIncompleteBeta(
     degreesOfFreedom / (degreesOfFreedom + value ** 2),
     degreesOfFreedom / 2,
-    0.5,
+    0.5
   );
   return value >= 0 ? 1 - beta / 2 : beta / 2;
 }
 
 export function studentTQuantile(
   probability: number,
-  degreesOfFreedom: number,
+  degreesOfFreedom: number
 ): number {
   if (
     probability < 0 ||
@@ -134,10 +134,13 @@ export interface CoefficientResult {
 
 export interface OlsResult {
   coefficients: CoefficientResult[];
+  covarianceMatrix: number[][];
   covariance: "OLS" | "participant-clustered";
   degreesOfFreedom: number;
+  fitted: number[];
   n: number;
   rank: number;
+  residuals: number[];
   rSquared: number;
 }
 
@@ -169,13 +172,13 @@ export function sampleStandardDeviation(values: readonly number[]): number {
   const center = mean(values);
   return Math.sqrt(
     values.reduce((sum, value) => sum + (value - center) ** 2, 0) /
-      (values.length - 1),
+      (values.length - 1)
   );
 }
 
 export function pearson(
   left: readonly number[],
-  right: readonly number[],
+  right: readonly number[]
 ): number {
   if (left.length !== right.length || left.length < 2) return Number.NaN;
   const leftMean = mean(left);
@@ -198,7 +201,7 @@ function averageRanks(values: readonly number[]): number[] {
   const ordered = values
     .map((value, index) => ({ index, value }))
     .sort(
-      (left, right) => left.value - right.value || left.index - right.index,
+      (left, right) => left.value - right.value || left.index - right.index
     );
   const ranks = Array<number>(values.length);
   let start = 0;
@@ -219,9 +222,141 @@ function averageRanks(values: readonly number[]): number[] {
   return ranks;
 }
 
+function normalCdf(value: number): number {
+  const absolute = Math.abs(value);
+  const t = 1 / (1 + 0.2316419 * absolute);
+  const density = Math.exp(-(absolute ** 2) / 2) / Math.sqrt(2 * Math.PI);
+  const upperTail =
+    density *
+    (0.31938153 * t -
+      0.356563782 * t ** 2 +
+      1.781477937 * t ** 3 -
+      1.821255978 * t ** 4 +
+      1.330274429 * t ** 5);
+  return value >= 0 ? 1 - upperTail : upperTail;
+}
+
+export interface MannWhitneyResult {
+  n1: number;
+  n2: number;
+  pValue: number;
+  u: number;
+  z: number;
+}
+
+export function mannWhitneyU(
+  first: readonly number[],
+  second: readonly number[]
+): MannWhitneyResult {
+  if (
+    first.length === 0 ||
+    second.length === 0 ||
+    [...first, ...second].some((value) => !Number.isFinite(value))
+  ) {
+    throw new Error("Mann-Whitney samples must be non-empty and finite");
+  }
+  const combined = [...first, ...second];
+  const ranks = averageRanks(combined);
+  const rankSumFirst = ranks
+    .slice(0, first.length)
+    .reduce((sum, value) => sum + value, 0);
+  const uFirst = rankSumFirst - (first.length * (first.length + 1)) / 2;
+  const uSecond = first.length * second.length - uFirst;
+  const u = Math.min(uFirst, uSecond);
+  const expected = (first.length * second.length) / 2;
+  const tieCounts = new Map<number, number>();
+  for (const value of combined) {
+    tieCounts.set(value, (tieCounts.get(value) ?? 0) + 1);
+  }
+  const tieSum = [...tieCounts.values()].reduce(
+    (sum, count) => sum + count ** 3 - count,
+    0
+  );
+  const total = combined.length;
+  const variance =
+    (first.length *
+      second.length *
+      (total + 1 - tieSum / (total * (total - 1)))) /
+    12;
+  if (!(variance > 0)) {
+    return { n1: first.length, n2: second.length, pValue: 1, u, z: 0 };
+  }
+  const correctedDistance = Math.max(0, Math.abs(uFirst - expected) - 0.5);
+  const z = correctedDistance / Math.sqrt(variance);
+  const pValue = Math.min(1, 2 * (1 - normalCdf(z)));
+  return { n1: first.length, n2: second.length, pValue, u, z };
+}
+
+function logCombination(total: number, selected: number): number {
+  if (selected < 0 || selected > total) return Number.NEGATIVE_INFINITY;
+  return (
+    logGamma(total + 1) -
+    logGamma(selected + 1) -
+    logGamma(total - selected + 1)
+  );
+}
+
+export function fisherFreemanHalton(
+  firstRow: readonly number[],
+  secondRow: readonly number[]
+): number {
+  if (
+    firstRow.length !== secondRow.length ||
+    firstRow.length < 2 ||
+    [...firstRow, ...secondRow].some(
+      (value) => !Number.isInteger(value) || value < 0
+    )
+  ) {
+    throw new Error("Fisher exact test requires a non-negative 2-by-k table");
+  }
+  const columns = firstRow.map((value, index) => value + secondRow[index]);
+  const firstTotal = firstRow.reduce((sum, value) => sum + value, 0);
+  const grandTotal = columns.reduce((sum, value) => sum + value, 0);
+  if (firstTotal === 0 || firstTotal === grandTotal) {
+    throw new Error("Fisher exact test requires observations in both rows");
+  }
+  const denominator = logCombination(grandTotal, firstTotal);
+  const observedLogProbability =
+    firstRow.reduce(
+      (sum, value, index) => sum + logCombination(columns[index], value),
+      0
+    ) - denominator;
+  const futureCapacity = Array(columns.length + 1).fill(0) as number[];
+  for (let index = columns.length - 1; index >= 0; index -= 1) {
+    futureCapacity[index] = futureCapacity[index + 1] + columns[index];
+  }
+  let pValue = 0;
+  const enumerate = (
+    column: number,
+    remaining: number,
+    logNumerator: number
+  ): void => {
+    if (column === columns.length - 1) {
+      if (remaining < 0 || remaining > columns[column]) return;
+      const logProbability =
+        logNumerator + logCombination(columns[column], remaining) - denominator;
+      if (logProbability <= observedLogProbability + 1e-12) {
+        pValue += Math.exp(logProbability);
+      }
+      return;
+    }
+    const minimum = Math.max(0, remaining - futureCapacity[column + 1]);
+    const maximum = Math.min(columns[column], remaining);
+    for (let value = minimum; value <= maximum; value += 1) {
+      enumerate(
+        column + 1,
+        remaining - value,
+        logNumerator + logCombination(columns[column], value)
+      );
+    }
+  };
+  enumerate(0, firstTotal, 0);
+  return Math.min(1, pValue);
+}
+
 export function spearman(
   left: readonly number[],
-  right: readonly number[],
+  right: readonly number[]
 ): number {
   if (left.length !== right.length) return Number.NaN;
   return pearson(averageRanks(left), averageRanks(right));
@@ -248,7 +383,7 @@ function addInPlace(target: Matrix, value: Matrix): void {
 export function fitOls(
   design: readonly (readonly number[])[],
   outcome: readonly number[],
-  clusters?: readonly string[],
+  clusters?: readonly string[]
 ): OlsResult {
   if (design.length !== outcome.length || design.length === 0) {
     throw new Error("Regression design and outcome dimensions differ");
@@ -278,7 +413,7 @@ export function fitOls(
   const rank = decomposition.rank;
   if (rank !== columnCount) {
     throw new Error(
-      `Regression design is rank deficient (${rank} identified columns of ${columnCount})`,
+      `Regression design is rank deficient (${rank} identified columns of ${columnCount})`
     );
   }
   const bread = pinv.mmul(pinv.transpose());
@@ -340,18 +475,25 @@ export function fitOls(
   const outcomeMean = mean(outcome);
   const sumSquaredErrors = residuals.reduce(
     (sum, value) => sum + value ** 2,
-    0,
+    0
   );
   const totalSumSquares = outcome.reduce(
     (sum, value) => sum + (value - outcomeMean) ** 2,
-    0,
+    0
   );
   return {
     coefficients,
+    covarianceMatrix: Array.from({ length: covariance.rows }, (_, row) =>
+      Array.from({ length: covariance.columns }, (_, column) =>
+        covariance.get(row, column)
+      )
+    ),
     covariance: covarianceName,
     degreesOfFreedom,
+    fitted,
     n: design.length,
     rank,
+    residuals,
     rSquared:
       totalSumSquares === 0
         ? Number.NaN

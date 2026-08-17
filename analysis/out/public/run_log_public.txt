@@ -1,0 +1,159 @@
+VMT analysis run
+run_timestamp_utc=2026-08-17T08:49:10Z
+specification=analysis/docs/analysis-spec.md
+
+
+[inputs]
+PASS User source rows: 79
+
+[submission preprocessing]
+PASS source posts: 178
+PASS posts after study-team exclusion: 173
+PASS approved posts after study-team exclusion: 170
+PASS rejected posts after study-team exclusion: 2
+PASS submitted posts after study-team exclusion: 1
+PASS distinct posters after study-team exclusion: 64
+CORRECTION post=58402251-IMG-2 before=85201 after=100898
+CORRECTION post=58402251-IMG-1 before=85073 after=100885
+CORRECTION post=58402251-IMG-3 before=85294 after=100908
+PASS required reading corrections found: 3
+PASS fractional-reading post ids: ["62380238-IMG-1","62380238-IMG-2"]
+PASS participants with at least two approved posts: 55
+PASS candidate approved-post intervals: 106
+PASS Pacific submission-time check: modal_hour=15, peak_count=82, trough_count=5, hourly_counts=[0,2,1,1,1,0,0,8,9,12,9,8,9,6,9,18,14,15,12,11,12,8,4,4]
+PASS Pacific submission hourly distribution: [0,2,1,1,1,0,0,8,9,12,9,8,9,6,9,18,14,15,12,11,12,8,4,4]
+
+[survey preprocessing and join]
+survey source rows=190; metadata rows skipped=0
+PASS survey rows with non-empty Q13_1: 145
+PASS distinct survey email ciphertexts: 141
+PASS duplicate response group sizes: [2,2,3]
+PASS survey respondents after study-team exclusion: 139
+PASS User rows matched to survey: 79
+PASS analysis participants matched to survey: 55
+PASS negative lags under America/Denver before deduplication: 4
+PASS negative lags under fixed UTC-7 before deduplication: 13
+PASS negative lags under America/Los_Angeles before deduplication: 42
+PASS negative lags after first-response rule: 0
+PASS non-Pacific analysis participants: 3
+PASS deidentification boundary: coordinate values were dropped before the intermediate dataset was written; subsequent processing read only that dataset
+
+[survey rounding]
+PASS rounding-analysis respondents: 139
+rounding convention: zero is tabulated separately and is not counted as a rounded multiple; percentages retain all observations in the denominator
+PASS q9_total percentage multiple of 5: 89.2
+PASS q9_total percentage multiple of 10: 78.4
+PASS q9_total percentage multiple of 25: 54
+PASS q9_total percentage multiple of 50: 48.9
+PASS q9_total percentage multiple of 100: 27.3
+PASS q11_total percentage multiple of 5: 58.3
+PASS q11_total percentage multiple of 10: 41.7
+PASS q11_total percentage multiple of 25: 12.9
+PASS q11_total percentage multiple of 50: 10.8
+PASS q11_total percentage multiple of 100: 5
+PASS q11_daily percentage multiple of 5: 57.7
+PASS q11_daily percentage multiple of 10: 41
+PASS q11_daily percentage multiple of 25: 8.5
+PASS q11_daily percentage multiple of 50: 6.6
+PASS zero q11_daily values: 212
+PASS zero q11_daily percentage: 21.8
+
+[participation and attrition description]
+PASS attrition group sizes: {"analysis_sample":55,"not_in_analysis":84,"posted_at_least_one":64,"registered":77,"respondents":139}
+PASS attrition exploratory comparison tests: 10
+PASS attrition output rows: 150
+
+[comparison construction]
+PASS per-participant rows: 55
+PASS valid per-interval rows: 106
+PASS zero-VMT intervals: 4
+PASS zero-prediction intervals: 15
+PASS intervals within 200-mile plotting range: 91
+PASS intervals within 50-mile plotting range: 52
+PASS inclusive observation-days: 311
+PASS inclusive observation-days beyond Day 6: 58
+PASS participants requiring weekday wrap: 18
+PASS participants not requiring weekday wrap: 37
+PASS participants entirely beyond Day 6: 3
+primary exclusive prediction-days=256; inclusive burden count is used for the 311-day specification check
+PASS first-upload lag summary (days): {"maximum":10.73,"median":0.8,"p25":0.08,"p75":2.34}
+first-upload lag quartiles use Tukey hinges
+
+[ratio exclusions]
+PASS zero-prediction interval flags: {"all_days_predicted_zero":13,"same_calendar_day_n_days_zero":2}
+PASS interval ratios retained: 91
+participant ratios excluded=1
+
+[sensitivity analyses]
+SENSITIVITY condition=primary unit=participant n=55 n_ratio=54 mean_diff=49.5873 mean_ratio=2.49833 pearson=0.616796 spearman=0.651149
+SENSITIVITY condition=primary unit=interval n=106 n_ratio=91 mean_diff=25.7292 mean_ratio=2.53722 pearson=0.630197 spearman=0.582188
+SENSITIVITY condition=exclude_wrap_beyond_day6 unit=participant n=37 n_ratio=37 mean_diff=6.68378 mean_ratio=2.58304 pearson=0.805441 spearman=0.724911
+SENSITIVITY condition=exclude_wrap_beyond_day6 unit=interval n=75 n_ratio=63 mean_diff=3.29733 mean_ratio=2.40899 pearson=0.794002 spearman=0.498824
+SENSITIVITY condition=exclude_entirely_beyond_day6 unit=participant n=52 n_ratio=52 mean_diff=48.025 mean_ratio=2.55195 pearson=0.629627 spearman=0.717034
+SENSITIVITY condition=exclude_entirely_beyond_day6 unit=interval n=101 n_ratio=88 mean_diff=24.7257 mean_ratio=2.59369 pearson=0.637844 spearman=0.624751
+SENSITIVITY condition=include_start_day unit=participant n=55 n_ratio=54 mean_diff=27.8236 mean_ratio=1.37461 pearson=0.601038 spearman=0.665091
+SENSITIVITY condition=include_start_day unit=interval n=106 n_ratio=102 mean_diff=5.5217 mean_ratio=1.31514 pearson=0.630602 spearman=0.682466
+SENSITIVITY condition=exclude_trip_instrument unit=participant n=54 n_ratio=53 mean_diff=53.0556 mean_ratio=2.53201 pearson=0.628537 spearman=0.635019
+SENSITIVITY condition=exclude_trip_instrument unit=interval n=105 n_ratio=90 mean_diff=27.2857 mean_ratio=2.55749 pearson=0.615981 spearman=0.570954
+SENSITIVITY condition=exclude_non_pacific unit=participant n=52 n_ratio=51 mean_diff=48.275 mean_ratio=2.51054 pearson=0.620885 spearman=0.656574
+SENSITIVITY condition=exclude_non_pacific unit=interval n=103 n_ratio=88 mean_diff=24.3718 mean_ratio=2.54562 pearson=0.620298 spearman=0.562187
+CORRECTION_SENSITIVITY unit=participant condition=with_required_correction n_observations=55 n_participants=55 n_ratio=54 mean_vmt_odo=158.733 median_vmt_odo=132 mean_q11_pred=109.145 median_q11_pred=80 mean_diff=49.5873 median_diff=20 mean_ratio=2.49833 median_ratio=1.47409 ratio_of_sums=1.45432 mae=83.8309 rmse=132.528 pearson=0.616796 spearman=0.651149
+CORRECTION_SENSITIVITY unit=participant condition=without_required_correction n_observations=55 n_participants=55 n_ratio=54 mean_vmt_odo=162.333 median_vmt_odo=134 mean_q11_pred=109.145 median_q11_pred=80 mean_diff=53.1873 median_diff=29 mean_ratio=2.865 median_ratio=1.47409 ratio_of_sums=1.48731 mae=87.4309 rmse=135.537 pearson=0.597423 spearman=0.593663
+CORRECTION_SENSITIVITY unit=interval condition=with_required_correction n_observations=106 n_participants=55 n_ratio=91 mean_vmt_odo=82.3613 median_vmt_odo=40 mean_q11_pred=56.6321 median_q11_pred=30 mean_diff=25.7292 median_diff=7.5 mean_ratio=2.53722 median_ratio=1.25 ratio_of_sums=1.45432 mae=50.7613 rmse=86.6712 pearson=0.630197 spearman=0.582188
+CORRECTION_SENSITIVITY unit=interval condition=without_required_correction n_observations=106 n_participants=55 n_ratio=91 mean_vmt_odo=84.2292 median_vmt_odo=43.5 mean_q11_pred=56.6321 median_q11_pred=30 mean_diff=27.5972 median_diff=8 mean_ratio=2.97238 median_ratio=1.25 ratio_of_sums=1.48731 mae=52.6292 rmse=87.9024 pearson=0.620131 spearman=0.560391
+
+[covariate preprocessing]
+PASS covariate centering constants (55-participant means): {"q10_difficulty":2.6364,"q12_confidence":3.0909,"q6_vehicles":1.4727,"q8_drivers":1.3091}
+CENTERING_CONSTANTS source=55_analysis_participants q6_vehicles=1.4727272727272727 q8_drivers=1.309090909090909 q10_difficulty=2.6363636363636362 q12_confidence=3.090909090909091
+PASS collapsed covariate cell counts: {"age_18_to_34":33,"age_35_or_above":22,"education_above_bachelors":29,"education_bachelors_or_below":26,"gender_man_or_another":23,"gender_woman":32,"income_100000_or_more":15,"income_50000_to_99999":14,"income_missing":1,"income_under_50000":25}
+EXPLORATORY_WRAP_SUMMARY analysis_status=exploratory_post_specification unit=participant sample=wrap_required n=18 ratio_of_sums=2.029472810294728
+EXPLORATORY_WRAP_SUMMARY analysis_status=exploratory_post_specification unit=participant sample=wrap_not_required n=37 ratio_of_sums=1.0688091263216473
+EXPLORATORY_WRAP_SUMMARY analysis_status=exploratory_post_specification unit=interval sample=wrap_required n=31 ratio_of_sums=2.029472810294728
+EXPLORATORY_WRAP_SUMMARY analysis_status=exploratory_post_specification unit=interval sample=wrap_not_required n=75 ratio_of_sums=1.0688091263216473
+PASS exploratory interval wrap ratio_of_sums: {"wrap_not_required":1.07,"wrap_required":2.03}
+PASS covariate model complete-case sizes: {"interval_adjusted_clusters":54,"interval_adjusted_n":104,"interval_unadjusted_clusters":55,"interval_unadjusted_n":106,"participant_adjusted_n":54,"participant_unadjusted_n":55}
+PASS participant adjusted-model parameter count: 11
+PASS interval adjusted-model parameter count: 11
+PASS unchanged unadjusted q11_pred slopes: {"interval_all":0.8985264045,"interval_single_vehicle":0.873659291,"participant_all":0.9588997452,"participant_single_vehicle":0.8975813774}
+PASS exploratory reverse-regression specifications: 12
+PASS reverse regressions use the corresponding forward-model samples: true
+
+[covariate models]
+model estimand: OLS vmt_odo on q11_pred; adjusted models add the prespecified covariates; categorical covariates use treatment coding
+participant models use OLS standard errors; interval models use standard errors clustered by participant; missing covariates are handled by complete case
+AMENDMENT_NOTE mean-centering does not change slopes; adjusted q11_pred coefficients changed because complete-case filtering, collapsed categorical levels, and age banding changed the design matrix
+EXPLORATORY_REVERSE_REGRESSION q11_pred ~ vmt_odo; inverse_reverse_slope is reported beside each corresponding forward slope
+MODEL unit=interval sample=wrap_not_required model=unadjusted analysis_status=exploratory_post_specification direction=forward n=75 participants=37 covariance=participant-clustered
+MODEL unit=interval sample=wrap_required model=unadjusted analysis_status=exploratory_post_specification direction=forward n=31 participants=18 covariance=participant-clustered
+MODEL unit=participant sample=wrap_not_required model=unadjusted analysis_status=exploratory_post_specification direction=forward n=37 participants=37 covariance=OLS
+MODEL unit=participant sample=wrap_required model=unadjusted analysis_status=exploratory_post_specification direction=forward n=18 participants=18 covariance=OLS
+MODEL unit=interval sample=all model=adjusted analysis_status=exploratory_post_specification direction=reverse n=104 participants=54 covariance=participant-clustered
+MODEL unit=interval sample=all model=unadjusted analysis_status=exploratory_post_specification direction=reverse n=106 participants=55 covariance=participant-clustered
+MODEL unit=interval sample=single_vehicle model=adjusted analysis_status=exploratory_post_specification direction=reverse n=65 participants=34 covariance=participant-clustered
+MODEL unit=interval sample=single_vehicle model=unadjusted analysis_status=exploratory_post_specification direction=reverse n=65 participants=34 covariance=participant-clustered
+MODEL unit=interval sample=wrap_not_required model=unadjusted analysis_status=exploratory_post_specification direction=reverse n=75 participants=37 covariance=participant-clustered
+MODEL unit=interval sample=wrap_required model=unadjusted analysis_status=exploratory_post_specification direction=reverse n=31 participants=18 covariance=participant-clustered
+MODEL unit=participant sample=all model=adjusted analysis_status=exploratory_post_specification direction=reverse n=54 participants=54 covariance=OLS
+MODEL unit=participant sample=all model=unadjusted analysis_status=exploratory_post_specification direction=reverse n=55 participants=55 covariance=OLS
+MODEL unit=participant sample=single_vehicle model=adjusted analysis_status=exploratory_post_specification direction=reverse n=34 participants=34 covariance=OLS
+MODEL unit=participant sample=single_vehicle model=unadjusted analysis_status=exploratory_post_specification direction=reverse n=34 participants=34 covariance=OLS
+MODEL unit=participant sample=wrap_not_required model=unadjusted analysis_status=exploratory_post_specification direction=reverse n=37 participants=37 covariance=OLS
+MODEL unit=participant sample=wrap_required model=unadjusted analysis_status=exploratory_post_specification direction=reverse n=18 participants=18 covariance=OLS
+MODEL unit=interval sample=all model=adjusted analysis_status=prespecified direction=forward n=104 participants=54 covariance=participant-clustered
+MODEL unit=interval sample=all model=unadjusted analysis_status=prespecified direction=forward n=106 participants=55 covariance=participant-clustered
+MODEL unit=interval sample=single_vehicle model=adjusted analysis_status=prespecified direction=forward n=65 participants=34 covariance=participant-clustered
+MODEL unit=interval sample=single_vehicle model=unadjusted analysis_status=prespecified direction=forward n=65 participants=34 covariance=participant-clustered
+MODEL unit=participant sample=all model=adjusted analysis_status=prespecified direction=forward n=54 participants=54 covariance=OLS
+MODEL unit=participant sample=all model=unadjusted analysis_status=prespecified direction=forward n=55 participants=55 covariance=OLS
+MODEL unit=participant sample=single_vehicle model=adjusted analysis_status=prespecified direction=forward n=34 participants=34 covariance=OLS
+MODEL unit=participant sample=single_vehicle model=unadjusted analysis_status=prespecified direction=forward n=34 participants=34 covariance=OLS
+
+[outputs]
+participants.csv rows=55
+intervals.csv rows=106
+survey_rounding.csv rows=85
+sensitivity.csv rows=12
+covariates.csv rows=82
+attrition.csv rows=150
+full and zoomed comparison, residual, and Bland-Altman figures written for both aggregation units
+all expected-value checks passed
