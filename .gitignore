@@ -13,3 +13,16 @@ prisma/seedValues
 test/*images
 test/*.json
 vite.config.ts.timestamp-*.mjs
+
+# Private research inputs and generated analysis outputs
+/test/images/
+/test/actual_images/
+/test/posts_7_28_2025.json
+/test/users_7_28_2025_non_initialized.json
+/test/survey_email_encrypted.json
+/test/survey_email_encrypted.csv
+/test/odometer-readings-claude-opus-4-5.json
+/analysis/out/
+/analysis/.out.backup/
+/analysis/.vmt-analysis-*/
+/.analysis-test-*/

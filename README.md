@@ -255,6 +255,42 @@ npm run auto-reader
 
 `auto-reader` runs `test/auto-reader.ts`, a standalone research/evaluation script that scores an LLM's (Claude, via Azure AI Foundry) accuracy at reading odometer values from a batch of images. It is independent of the live database — it reads and writes local JSON files only. It requires the optional `AZURE_EXISTING_AIPROJECT_*` environment variables above, plus a local `./test/actual_images/` directory and a labeled `./test/posts_*.json` file that are not included in this repository.
 
+## Fixed VMT Analysis
+
+The offline TypeScript analysis in `analysis/` implements `analysis/docs/analysis-spec.md`. It is isolated from the deployed application and never connects to the live database.
+
+### Private Inputs
+
+Place these read-only exports under `./test/`:
+
+| Path | Use |
+| --- | --- |
+| `test/posts_7_28_2025.json` | Post export |
+| `test/users_7_28_2025_non_initialized.json` | User export |
+| `test/survey_email_encrypted.json` | Qualtrics responses (the JSON equivalent of the CSV named in the specification) |
+| `test/odometer-readings-claude-opus-4-5.json` | Automated-reading accuracy data; retained locally but not read by this comparison |
+
+These files, `test/images/`, and `test/actual_images/` are ignored by Git because they contain private study data. The VMT comparison does not inspect either image directory.
+
+The survey reader uses a streaming field whitelist. The longitude is accessed only inside the deidentification boundary to derive `tz_flag`; the source value is then discarded. IP address and latitude values are skipped without being decoded into JavaScript values. The boundary writes `analysis/out/survey_deidentified.json`, with coordinates and the encrypted join key removed. Every later survey-analysis step reads this intermediate file rather than the raw survey export.
+
+### Run
+
+Install the Node.js dependencies and run the dedicated analysis checks:
+
+```sh
+npm ci
+npm run analysis:test
+npm run analysis:typecheck
+npm run analysis
+```
+
+The run first stages all files in a temporary directory. Validation failures leave an existing `analysis/out/` unchanged. Publication uses a marked backup; if the process is interrupted during the directory swap, the next run restores or removes that backup safely.
+
+Generated files include the six outputs required by the specification, the deidentified intermediate dataset, and participant/interval comparison and Bland-Altman SVG figures. `participants.csv` and `intervals.csv` contain the paired plotting values and use `User.id`, never an email or access code, as the participant identifier.
+
+For the covariate requirement, `covariates.csv` reports OLS models of odometer-derived window VMT on Q11-predicted window VMT, both without and with the prespecified covariates. Participant models use ordinary OLS standard errors; interval models use participant-clustered standard errors. Every design matrix must have full column rank. Categorical covariates use treatment coding, missing covariates use complete-case analysis, and both models are repeated for the `Q6_1 == 1` stratum. These choices and each model's analyzed sample size are also recorded in `run_log.txt`.
+
 ## Deployment
 
 The included GitHub Actions workflow builds the application when changes are pushed to `main` and deploys it to the `dev` slot of an Azure App Service. Configure the required environment variables in Azure App Service application settings.
