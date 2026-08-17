@@ -104,7 +104,7 @@ test("survey timestamps apply Denver DST before Pacific conversion", () => {
   assert.equal(summer.pacific.offset, -7 * 60);
 });
 
-test("zero predictions are omitted from every ratio quantity only", () => {
+test("zero predictions are omitted from row ratios but retained in ratio of sums", () => {
   const result = summarizeForTest([
     { userId: "u1", vmt: 10, predicted: 0 },
     { userId: "u2", vmt: 5, predicted: 5 },
@@ -114,7 +114,7 @@ test("zero predictions are omitted from every ratio quantity only", () => {
   assert.equal(result.n_ratio, 2);
   assert.equal(result.mean_diff, 0);
   assert.equal(result.mean_ratio, 0.5);
-  assert.ok(Math.abs(Number(result.ratio_of_sums) - 1 / 3) < 1e-12);
+  assert.equal(result.ratio_of_sums, 1);
 });
 
 test("nullable survey covariates preserve missing values", () => {

@@ -1329,11 +1329,8 @@ function summaryRow(
   const differences = vmt.map((value, index) => value - predicted[index]);
   const ratioRows = source.filter((row) => row.predicted !== 0);
   const ratios = ratioRows.map((row) => row.vmt / row.predicted);
-  const ratioVmtTotal = ratioRows.reduce((sum, row) => sum + row.vmt, 0);
-  const ratioPredictionTotal = ratioRows.reduce(
-    (sum, row) => sum + row.predicted,
-    0,
-  );
+  const vmtTotal = source.reduce((sum, row) => sum + row.vmt, 0);
+  const predictionTotal = source.reduce((sum, row) => sum + row.predicted, 0);
   return {
     condition,
     unit,
@@ -1349,9 +1346,7 @@ function summaryRow(
     mean_ratio: mean(ratios),
     median_ratio: median(ratios),
     ratio_of_sums:
-      ratioPredictionTotal === 0
-        ? Number.NaN
-        : ratioVmtTotal / ratioPredictionTotal,
+      predictionTotal === 0 ? Number.NaN : vmtTotal / predictionTotal,
     mae: mean(differences.map(Math.abs)),
     rmse: Math.sqrt(mean(differences.map((value) => value ** 2))),
     pearson: pearson(vmt, predicted),
@@ -1462,10 +1457,30 @@ function buildSensitivityOutput(
   }
 
   log.section("ratio exclusions");
-  for (const row of intervals.filter((candidate) => candidate.q11_pred === 0)) {
+  const zeroPredictionIntervals = intervals.filter(
+    (candidate) => candidate.q11_pred === 0,
+  );
+  const zeroPredictionCounts = {
+    all_days_predicted_zero: zeroPredictionIntervals.filter(
+      (row) => row.n_days > 0,
+    ).length,
+    same_calendar_day_n_days_zero: zeroPredictionIntervals.filter(
+      (row) => row.n_days === 0,
+    ).length,
+  };
+  log.check("zero-prediction interval flags", zeroPredictionCounts, {
+    all_days_predicted_zero: 13,
+    same_calendar_day_n_days_zero: 2,
+  });
+  for (const row of zeroPredictionIntervals) {
+    const zeroPredictionFlag =
+      row.n_days === 0
+        ? "same_calendar_day_n_days_zero"
+        : "all_days_predicted_zero";
     log.info(
       `RATIO_EXCLUDED unit=interval user_id=${row.user_id} ` +
-        `interval_index=${row.interval_index} vmt_odo=${row.vmt_odo}`,
+        `interval_index=${row.interval_index} vmt_odo=${row.vmt_odo} ` +
+        `n_days=${row.n_days} zero_prediction_flag=${zeroPredictionFlag}`,
     );
   }
   log.check(
